@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir fastapi "uvicorn[standard]" jinja2 python-multipart python-dotenv
+
+COPY admin_panel/ ./admin_panel/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "admin_panel.app:app", "--host", "0.0.0.0", "--port", "8000"]

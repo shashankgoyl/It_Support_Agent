@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+
+  # ── Mock IT Admin Panel ────────────────────────────────────────────────────
+  admin-panel:
+    build:
+      context: .
+      dockerfile: Dockerfile.panel
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── IT Agent (one-shot CLI task) ───────────────────────────────────────────
+  # Run with: docker compose run it-agent "reset password for bob@company.com"
+  it-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    env_file: .env
+    environment:
+      - PANEL_URL=http://admin-panel:8000
+    depends_on:
+      admin-panel:
+        condition: service_healthy
+    # Override the command when running:
+    # docker compose run it-agent python agent/task_runner.py "your task here"
+    entrypoint: ["python", "agent/task_runner.py"]
+    command: ["--help"]
+
+  # ── Slack Bot (long-running service) ──────────────────────────────────────
+  # Start with: docker compose --profile slack up
+  slack-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    env_file: .env
+    environment:
+      - PANEL_URL=http://admin-panel:8000
+    depends_on:
+      admin-panel:
+        condition: service_healthy
+    command: ["python", "slack_bot/bot.py"]
+    restart: unless-stopped
+    profiles:
+      - slack

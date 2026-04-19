@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>License Management</h1>
+
+{% if msg %}
+<div class="msg">{{ msg }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>License pools</h2>
+  <table>
+    <thead>
+      <tr><th>License</th><th>Total seats</th><th>Assigned</th><th>Available</th><th>Assigned to</th></tr>
+    </thead>
+    <tbody>
+      {% for lid, lic in licenses.items() %}
+      <tr>
+        <td><strong>{{ lic.name }}</strong></td>
+        <td>{{ lic.total }}</td>
+        <td>{{ lic.assigned | length }}</td>
+        <td>{{ lic.total - (lic.assigned | length) }}</td>
+        <td style="font-size:12px;color:#6b7280">{{ lic.assigned | join(", ") or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="max-width:480px">
+  <h2>Assign a license</h2>
+  <form method="POST" action="/licenses/assign">
+    <div class="field">
+      <label for="assign_email">User email</label>
+      <select id="assign_email" name="email">
+        {% for u in users %}
+        <option value="{{ u.email }}">{{ u.email }} ({{ u.name }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="assign_license">License</label>
+      <select id="assign_license" name="license_id">
+        {% for lid, lic in licenses.items() %}
+        <option value="{{ lid }}">{{ lic.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-success" style="width:100%;padding:10px">Assign License</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:480px">
+  <h2>Revoke a license</h2>
+  <form method="POST" action="/licenses/revoke">
+    <div class="field">
+      <label for="revoke_email">User email</label>
+      <select id="revoke_email" name="email">
+        {% for u in users %}
+        <option value="{{ u.email }}">{{ u.email }} ({{ u.name }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="revoke_license">License</label>
+      <select id="revoke_license" name="license_id">
+        {% for lid, lic in licenses.items() %}
+        <option value="{{ lid }}">{{ lic.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-danger" style="width:100%;padding:10px">Revoke License</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ total_users }}</div>
+    <div class="stat-label">Total users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ active_users }}</div>
+    <div class="stat-label">Active users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ used_licenses }}</div>
+    <div class="stat-label">Licenses in use</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ total_licenses - used_licenses }}</div>
+    <div class="stat-label">Available seats</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent audit log</h2>
+  {% if audit_log %}
+  <table>
+    <thead>
+      <tr><th>Timestamp</th><th>Action</th><th>Detail</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in audit_log %}
+      <tr>
+        <td style="white-space:nowrap;color:#6b7280">{{ entry.ts }}</td>
+        <td><span class="badge badge-blue">{{ entry.action }}</span></td>
+        <td>{{ entry.detail }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#9ca3af;font-size:14px">No actions yet. Run the agent to see audit entries here.</p>
+  {% endif %}
+</div>
+{% endblock %}

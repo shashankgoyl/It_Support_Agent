@@ -1,0 +1,17 @@
+# Admin panel
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+
+# AI Agent — pinned to latest stable
+browser-use==0.12.6
+langchain
+langchain-openai==0.2.14
+
+# Slack bot (optional)
+slack-bolt
+
+# Utilities
+python-dotenv
+httpx
